@@ -66,7 +66,7 @@ export async function startRun(config: RunConfig): Promise<StartedRun> {
   const cold = !warm
   warm = true
   let offset = 0
-  const jobs = await Promise.all(parts.map(async (rows, user) => {
+  const submissions = await Promise.allSettled(parts.map(async (rows, user) => {
     const userId = `stress-${id}-${user}`
     const start = offset
     offset += rows.length
@@ -76,7 +76,20 @@ export async function startRun(config: RunConfig): Promise<StartedRun> {
     })
     return { id: job.id, userId, offset: start, total: rows.length }
   }))
-  runs.set(id, jobs.map((job) => job.id))
+  const jobs = submissions.flatMap((submission) => submission.status === 'fulfilled' ? [submission.value] : [])
+  const rejected = submissions.find((submission) => submission.status === 'rejected')
+  if (jobs.length) runs.set(id, jobs.map((job) => job.id))
+  if (rejected) {
+    if (jobs.length) {
+      try {
+        await cancelRun(id)
+        runs.delete(id)
+      } catch (cause) {
+        throw new Error(`Run ${id} started only partially and could not be fully cancelled. Retry with DELETE /api/runs?id=${id}.`, { cause })
+      }
+    }
+    throw rejected.reason
+  }
   for (const job of jobs) scopes.add(`${entity}\n${job.userId}`)
   return { id, entity, cold, serverNow: Date.now(), jobs }
 }
