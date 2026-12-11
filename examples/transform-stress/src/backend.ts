@@ -29,6 +29,17 @@ export const BaselineBody = RunBody.pick('rows', 'model')
 
 export const failure = (error: Error) => Response.json({ error: error.message }, { status: 502 })
 
+export function guardBenchmarkRequest(request: Request): Response | undefined {
+  const origin = request.headers.get('origin')
+  if (origin !== null && origin !== new URL(request.url).origin) {
+    return Response.json({ error: 'Origin does not match the benchmark server' }, { status: 403 })
+  }
+  const mediaType = request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase()
+  if (request.method === 'POST' && mediaType !== 'application/json') {
+    return Response.json({ error: 'Expected an application/json request' }, { status: 415 })
+  }
+}
+
 export type StartedRun = {
   id: string
   entity: string

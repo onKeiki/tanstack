@@ -1,11 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { type } from 'arktype'
-import { BaselineBody, baseline, startBaseline } from '../backend'
+import { BaselineBody, baseline, guardBenchmarkRequest, startBaseline } from '../backend'
 
 export const Route = createFileRoute('/api/baseline')({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const rejected = guardBenchmarkRequest(request)
+        if (rejected) return rejected
         const body = BaselineBody(await request.json().catch(() => null))
         if (body instanceof type.errors) return Response.json({ error: body.summary }, { status: 400 })
         if (body.rows > 1000) return Response.json({ error: 'The baseline runs up to 1,000 rows' }, { status: 400 })
