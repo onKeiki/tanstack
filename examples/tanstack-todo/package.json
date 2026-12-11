@@ -1,0 +1,27 @@
+{
+  "name": "tanstack-todo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5199",
+    "build": "vite build",
+    "sync": "keiki sync --codegen --tanstack-start src/keiki-auth.ts",
+    "stress": "node stress.mjs"
+  },
+  "dependencies": {
+    "@assistant-ui/react": "0.15.39",
+    "@onkeiki/agents": "^0.2.1",
+    "@onkeiki/tanstack": "^0.1.0",
+    "@tanstack/react-query": "5.101.2",
+    "@tanstack/react-router": "1.170.41",
+    "@tanstack/react-start": "1.168.60",
+    "effect": "4.2.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.0.4",
+    "playwright": "1.63.0",
+    "vite": "7.3.8"
+  }
+}

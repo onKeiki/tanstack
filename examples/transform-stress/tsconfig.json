@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "moduleResolution": "bundler",
+    "module": "esnext",
+    "skipLibCheck": true,
+    "types": [
+      "bun"
+    ],
+    "rootDir": "."
+  },
+  "include": [
+    "src",
+    "*.ts"
+  ]
+}
