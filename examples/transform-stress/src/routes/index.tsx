@@ -8,7 +8,7 @@ export const Route = createFileRoute('/')({ component: Stress })
 
 type StartedRun = { id: string; entity: string; cold: boolean; jobs: { id: string; userId: string; offset: number; total: number }[] }
 type JobStatus = { status: string; costUsd: number | null; done: number; failed: number }
-type Active = { run: StartedRun; config: RunConfig; startedAt: number; metrics: RunMetrics }
+type Active = { run: StartedRun; config: RunConfig; startedAt: number; metrics: RunMetrics; finished: boolean }
 type Baseline = { id: string; total: number; done: number; failed: number; correct: number; costUsd: number; startedAt: number; firstAt: number | null; finishedAt: number | null; p50Ms: number | null; p95Ms: number | null }
 
 const BASELINE_MAX = 1000
@@ -54,6 +54,10 @@ function Stress() {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
     return next
   }), [])
+  const finishRun = useCallback((summary: RunSummary) => {
+    setActive((current) => current?.run.id === summary.id ? { ...current, finished: true } : current)
+    record(summary)
+  }, [record])
 
   const start = async () => {
     setError(null)
@@ -62,7 +66,7 @@ function Stress() {
       offset.current = await measureOffset()
       const startedAt = Date.now()
       const run = await json<StartedRun>(await fetch('/api/runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) }))
-      setActive({ run, config, startedAt, metrics: new RunMetrics(startedAt, config.rows) })
+      setActive({ run, config, startedAt, metrics: new RunMetrics(startedAt, config.rows), finished: false })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Run failed')
     } finally {
@@ -80,7 +84,7 @@ function Stress() {
     }
   }
 
-  const running = active !== null && !history.some((run) => run.id === active.run.id)
+  const running = active !== null && !active.finished
   const baselineRunning = baseline !== null && baseline.state.finishedAt === null
   const set = <K extends keyof RunConfig>(key: K) => (value: RunConfig[K]) => setConfig((current) => ({ ...current, [key]: value }))
 
@@ -107,7 +111,7 @@ function Stress() {
       {error && <p className="error" role="alert">{error}</p>}
     </section>
 
-    {active && <RunView key={active.run.id} active={active} offset={offset} onFinish={record} />}
+    {active && <RunView key={active.run.id} active={active} offset={offset} onFinish={finishRun} />}
     {baseline && <BaselineView key={baseline.state.id} initial={baseline.state} config={baseline.config} onFinish={(state) => {
       setBaseline({ state, config: baseline.config })
       record(baselineSummary(state, baseline.config))
