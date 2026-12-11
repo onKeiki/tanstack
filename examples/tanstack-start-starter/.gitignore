@@ -1,0 +1,6 @@
+.env
+.keiki/
+dist/
+keiki/_generated/
+node_modules/
+src/routeTree.gen.ts

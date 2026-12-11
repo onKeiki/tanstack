@@ -1,0 +1,28 @@
+{
+  "name": "transform-stress",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5299",
+    "build": "vite build",
+    "start": "bun serve.ts",
+    "stress": "bun stress.ts"
+  },
+  "dependencies": {
+    "@onkeiki/agents": "^0.2.1",
+    "@onkeiki/tanstack": "^0.1.0",
+    "@tanstack/react-query": "5.101.2",
+    "@tanstack/react-router": "1.170.41",
+    "@tanstack/react-start": "1.168.60",
+    "arktype": "2.2.9",
+    "effect": "4.2.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.1",
+    "@types/react": "19.2.7",
+    "@vitejs/plugin-react": "5.0.4",
+    "vite": "7.3.8"
+  }
+}

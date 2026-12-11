@@ -47,6 +47,12 @@ To sync and generate types during production builds, add
 to your Vite plugins. The build hook requires Bun, the Keiki CLI, and a
 server-side `KEIKI_API_KEY` in the build environment.
 
+## Examples
+
+- [TanStack Start starter](examples/tanstack-start-starter) runs one typed tool.
+- [Math Todo](examples/tanstack-todo) includes sandbox tools, a generated bank statement, and streaming chat.
+- [Transform stress](examples/transform-stress) measures batch transforms and live updates on synthetic rows.
+
 ## Development
 
 After `@onkeiki/agents@0.2.1` is available on npm, run these commands with Bun.
